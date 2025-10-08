@@ -1,0 +1,32 @@
+﻿version: '3.7'
+
+services:
+  # 1. Metabase Servisi
+  metabase:
+    image: metabase/metabase:latest
+    container_name: metabase_app
+    restart: always
+    # Nginx içeriden erişeceği için, host'a (sunucuya) port açmaya gerek yok.
+    # Bu, Metabase'e doğrudan IP:3000 üzerinden erişimi engeller.
+    environment:
+      # Site URL'sini Halka Açık IP ve HTTP olarak ayarlıyoruz.
+      - MB_SITE_URL=http://151.69.81.67/ 
+      # Kendi veritabanı ayarlarınızı buraya ekleyin (isteğe bağlı)
+      # - MB_DB_TYPE=postgres
+    volumes:
+      # Verilerin kalıcı olması için bir klasör bağlayın
+      - ./metabase-data:/metabase-data
+
+  # 2. Nginx Ters Proxy Servisi
+  nginx:
+    image: nginx:stable
+    container_name: nginx_proxy
+    restart: always
+    ports:
+      # Halka açık 80 portunu host makineye açın.
+      - "4000:80"
+    volumes:
+      # Kendi Nginx yapılandırma dosyanızı bağlayın
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - metabase
